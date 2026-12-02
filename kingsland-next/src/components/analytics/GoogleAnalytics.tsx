@@ -1,14 +1,15 @@
 'use client'
 // src/components/analytics/GoogleAnalytics.tsx
-// GA4 only mounts after the user has consented to analytics cookies.
-// The consent value is read via useSyncExternalStore so that the
-// kl-consent-changed event (fired by the CookieBanner) re-renders it.
+// Google Tag Manager (GTM) loader, gated behind cookie consent.
+// GA4 is configured inside the GTM container (GTM-TS9DKPSM), so no G- id
+// is needed here — the gtag() shim below forwards all analytics.* events
+// into the GTM dataLayer where GA4 tags pick them up.
 import { useSyncExternalStore } from 'react'
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import Script from 'next/script'
 
-const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID
 
 function subscribe(onChange: () => void) {
   window.addEventListener('kl-consent-changed', onChange)
@@ -27,36 +28,35 @@ export function GoogleAnalytics() {
     () => false // never load during SSR/hydration — consent is a client decision
   )
 
-  if (!allowed || !GA_ID) return null
+  if (!allowed || !GTM_ID) return null
 
   return (
     <>
       <Script
-        src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+        src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}
         strategy="afterInteractive"
       />
-      <Script id="ga4-init" strategy="afterInteractive">{`
+      <Script id="gtm-gtag-init" strategy="afterInteractive">{`
         window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
+        window.gtag = function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
-        gtag('config', '${GA_ID}', { page_path: window.location.pathname });
       `}</Script>
-      <RouteChangeTracker gaId={GA_ID} />
+      <RouteChangeTracker />
     </>
   )
 }
 
-// App Router client-side navigations don't reload the page, so the initial
-// gtag 'config' page_view would only ever fire once. Send a page_view on
-// every pathname change instead.
-function RouteChangeTracker({ gaId }: { gaId: string }) {
+// App Router client-side navigations don't reload the page, so push a
+// page_view event on every pathname change. In GTM, create a GA4 event tag
+// (or the built-in "Page View" trigger) keyed on the 'page_view' event.
+function RouteChangeTracker() {
   const pathname = usePathname()
 
   useEffect(() => {
     if (typeof window.gtag === 'function') {
-      window.gtag('config', gaId, { page_path: pathname })
+      window.gtag('event', 'page_view', { page_path: pathname })
     }
-  }, [pathname, gaId])
+  }, [pathname])
 
   return null
 }
