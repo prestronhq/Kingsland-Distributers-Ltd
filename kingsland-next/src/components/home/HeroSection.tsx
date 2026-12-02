@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { ArrowRight, MessageCircle } from 'lucide-react'
 
@@ -22,20 +22,18 @@ interface HeroSectionProps {
 
 export function HeroSection({ whatsappNumber }: HeroSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0)
-  const [reducedMotion, setReducedMotion] = useState(false)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
-  // Detect prefers-reduced-motion on mount
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    setReducedMotion(mq.matches)
-
-    const handleChange = (e: MediaQueryListEvent) => {
-      setReducedMotion(e.matches)
-    }
-    mq.addEventListener('change', handleChange)
-    return () => mq.removeEventListener('change', handleChange)
-  }, [])
+  // Track prefers-reduced-motion without synchronous setState in an effect
+  const reducedMotion = useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+      mq.addEventListener('change', onChange)
+      return () => mq.removeEventListener('change', onChange)
+    },
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () => false
+  )
 
   // Cycle through images/taglines every 3 seconds unless reduced motion
   useEffect(() => {

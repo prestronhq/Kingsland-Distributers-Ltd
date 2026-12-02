@@ -23,20 +23,19 @@ function useCountUp(target: number, active: boolean, duration = 1800) {
   const [count, setCount] = useState(0)
 
   useEffect(() => {
-    if (!active) {
-      setCount(0)
-      return
-    }
-    // Respect reduced motion
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setCount(target)
-      return
-    }
+    if (!active) return
 
     let startTime: number | null = null
     let raf: number
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     function step(timestamp: number) {
+      // All setState happens inside the rAF callback, never synchronously
+      // in the effect body (react-hooks/set-state-in-effect)
+      if (reduced) {
+        setCount(target)
+        return
+      }
       if (!startTime) startTime = timestamp
       const progress = Math.min((timestamp - startTime) / duration, 1)
       // Ease out cubic
@@ -53,12 +52,8 @@ function useCountUp(target: number, active: boolean, duration = 1800) {
     return () => cancelAnimationFrame(raf)
   }, [active, target, duration])
 
-  return count
-}
-
-function StatItem({ stat }: { stat: Stat; active: boolean }) {
-  // This needs active from parent, so we do it differently below
-  return null
+  // When not active, render 0 (reset) regardless of the last animated value
+  return active ? count : 0
 }
 
 function AnimatedStat({ label, value, active }: Stat & { active: boolean }) {

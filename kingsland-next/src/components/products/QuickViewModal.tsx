@@ -3,7 +3,7 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import Image from 'next/image'
 import Link from 'next/link'
-import { X, MessageCircle } from 'lucide-react'
+import { X } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { AddToCartSection } from './AddToCartSection'
 import { analytics } from '@/lib/analytics'

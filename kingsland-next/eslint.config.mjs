@@ -1,20 +1,19 @@
-// eslint.config.mjs — ESLint Flat Config (required in Next.js 16)
-import { dirname } from 'path'
-import { fileURLToPath } from 'url'
-import { FlatCompat } from '@eslint/eslintrc'
+import { defineConfig } from 'eslint/config'
+// eslint-config-next ships a native ESLint Flat Config — no FlatCompat needed
+import nextVitals from 'eslint-config-next/core-web-vitals'
+import nextTs from 'eslint-config-next/typescript'
 
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = dirname(__filename)
-const compat = new FlatCompat({ baseDirectory: __dirname })
-
-const eslintConfig = [
-  ...compat.extends('next/core-web-vitals', 'next/typescript'),
+const eslintConfig = defineConfig([
+  ...nextVitals,
+  ...nextTs,
   {
     rules: {
       '@next/next/no-img-element': 'error',
-      '@next/next/no-html-link-for-pages': 'error',
     },
   },
-]
+  {
+    ignores: ['.next/**', 'node_modules/**', 'out/**', 'build/**'],
+  },
+])
 
 export default eslintConfig

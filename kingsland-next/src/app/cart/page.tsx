@@ -4,10 +4,9 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Trash2, Plus, Minus, ShoppingBag, ArrowRight } from 'lucide-react'
 import { useCartStore } from '@/store/cartStore'
-import { Button } from '@/components/ui/Button'
 
 export default function CartPage() {
-  const { items, removeItem, updateQuantity, clearCart, totalItems, totalValue } =
+  const { items, removeItem, updateQuantity, clearCart, totalItems } =
     useCartStore()
 
   const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '256706119011'

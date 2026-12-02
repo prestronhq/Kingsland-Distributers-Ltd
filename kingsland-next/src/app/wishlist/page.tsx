@@ -8,7 +8,8 @@ import { ProductCard } from '@/components/products/ProductCard'
 import toast from 'react-hot-toast'
 
 export default function WishlistPage() {
-  const { items, removeItem } = useWishlistStore()
+  // ProductCard's heart button handles add/remove via the store's toggle
+  const { items } = useWishlistStore()
   const addToCart = useCartStore((s) => s.addItem)
 
   function addAllToCart() {

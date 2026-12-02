@@ -1,25 +1,41 @@
 'use client'
 // src/components/layout/AgeGate.tsx
-import { useEffect, useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { analytics } from '@/lib/analytics'
 
-export function AgeGate() {
-  const [show, setShow] = useState(false)
+// --- Cookie read via useSyncExternalStore (no setState-in-effect) -------------
+// The server snapshot always reports "verified" so nothing renders during
+// SSR/hydration; on the client the cookie is read synchronously on render.
+function subscribe(onChange: () => void) {
+  window.addEventListener('kl-age-cookie', onChange)
+  return () => window.removeEventListener('kl-age-cookie', onChange)
+}
 
-  useEffect(() => {
-    const verified = document.cookie
-      .split('; ')
-      .find((row) => row.startsWith('kl_age_verified='))
-    if (!verified) setShow(true)
-  }, [])
+function getCookieVerified(): boolean {
+  return document.cookie
+    .split('; ')
+    .some((row) => row.startsWith('kl_age_verified='))
+}
+
+export function AgeGate() {
+  const cookieVerified = useSyncExternalStore(
+    subscribe,
+    getCookieVerified,
+    () => true
+  )
+  // Local override so dismissing via the buttons re-renders immediately
+  const [dismissed, setDismissed] = useState(false)
+
+  const show = !cookieVerified && !dismissed
 
   function verify() {
     // Set cookie for 30 days
     const expires = new Date()
     expires.setDate(expires.getDate() + 30)
     document.cookie = `kl_age_verified=1; expires=${expires.toUTCString()}; path=/; SameSite=Lax`
+    window.dispatchEvent(new Event('kl-age-cookie'))
     analytics.ageVerified()
-    setShow(false)
+    setDismissed(true)
   }
 
   function decline() {

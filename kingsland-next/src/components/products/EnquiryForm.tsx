@@ -10,12 +10,11 @@ import toast from 'react-hot-toast'
 
 interface EnquiryFormProps {
   productName: string
-  productSlug: string
 }
 
 const initialState: EnquiryFormState = { success: false, message: '' }
 
-export function EnquiryForm({ productName, productSlug }: EnquiryFormProps) {
+export function EnquiryForm({ productName }: EnquiryFormProps) {
   const [state, formAction, isPending] = useActionState(
     submitEnquiry,
     initialState

@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/Button'
 import toast from 'react-hot-toast'
 
 export default function CheckoutPage() {
-  const { items, totalItems, totalValue } = useCartStore()
+  const { items, totalItems } = useCartStore()
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [address, setAddress] = useState('')

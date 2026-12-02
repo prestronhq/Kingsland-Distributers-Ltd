@@ -1,7 +1,6 @@
 'use client'
 // src/app/contact/page.tsx — uses client for useActionState
 import { useActionState, useEffect } from 'react'
-import Link from 'next/link'
 import { Phone, Mail, MapPin, MessageCircle, Clock } from 'lucide-react'
 import { submitContactForm, type ContactFormState } from '@/actions/contact'
 import { analytics } from '@/lib/analytics'

@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowLeft, MapPin } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 import { products, getProductBySlug, getProductsByCategory } from '@/lib/products'
 import { EnquiryForm } from '@/components/products/EnquiryForm'
 import { ProductCard } from '@/components/products/ProductCard'
@@ -214,7 +214,7 @@ export default async function ProductPage(props: {
 
         {/* Enquiry Form */}
         <div id="enquiry" className="max-w-xl mb-16">
-          <EnquiryForm productName={product.name} productSlug={product.slug} />
+          <EnquiryForm productName={product.name} />
         </div>
 
         {/* Related Products */}

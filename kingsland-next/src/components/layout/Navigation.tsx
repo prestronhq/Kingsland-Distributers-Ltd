@@ -24,10 +24,7 @@ export function Navigation() {
   const cartCount = useCartStore((s) => s.totalItems())
   const wishlistCount = useWishlistStore((s) => s.count())
 
-  // Close menu on route change
-  useEffect(() => {
-    setMobileOpen(false)
-  }, [pathname])
+  // The mobile menu closes via onClick handlers on every link inside it.
 
   // Prevent body scroll when menu is open
   useEffect(() => {

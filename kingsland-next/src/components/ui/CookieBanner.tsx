@@ -1,46 +1,47 @@
 'use client'
 // src/components/ui/CookieBanner.tsx
-import { useEffect, useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { analytics } from '@/lib/analytics'
 
-type ConsentState = 'pending' | 'accepted' | 'rejected'
+type ConsentState = 'pending' | 'accepted' | 'rejected' | 'partial'
+
+// localStorage read via useSyncExternalStore — no setState in effect.
+// Server snapshot is 'pending' so nothing renders during SSR/hydration;
+// the client snapshot decides on first client render.
+function subscribeConsent(onChange: () => void) {
+  window.addEventListener('kl-consent-changed', onChange)
+  return () => window.removeEventListener('kl-consent-changed', onChange)
+}
+
+function getConsent(): ConsentState {
+  return (localStorage.getItem('kl_consent') as ConsentState) ?? 'pending'
+}
 
 export function CookieBanner() {
-  const [state, setState] = useState<ConsentState | null>(null)
+  const state = useSyncExternalStore(subscribeConsent, getConsent, () => 'pending')
   const [showManage, setShowManage] = useState(false)
   const [analyticsEnabled, setAnalyticsEnabled] = useState(false)
 
-  useEffect(() => {
-    const consent = localStorage.getItem('kl_consent')
-    if (consent) {
-      setState(consent as ConsentState)
-    } else {
-      setState('pending')
-    }
-  }, [])
+  function persist(type: Exclude<ConsentState, 'pending'>) {
+    localStorage.setItem('kl_consent', type)
+    document.cookie = `kl_consent=${type}; max-age=31536000; path=/; SameSite=Lax`
+    analytics.cookieConsent(type)
+    window.dispatchEvent(new Event('kl-consent-changed'))
+  }
 
   function acceptAll() {
-    localStorage.setItem('kl_consent', 'accepted')
-    document.cookie = 'kl_consent=accepted; max-age=31536000; path=/; SameSite=Lax'
-    analytics.cookieConsent('accepted')
-    setState('accepted')
+    persist('accepted')
     // Reload to initialise GA4
     window.location.reload()
   }
 
   function rejectNonEssential() {
-    localStorage.setItem('kl_consent', 'rejected')
-    document.cookie = 'kl_consent=rejected; max-age=31536000; path=/; SameSite=Lax'
-    analytics.cookieConsent('rejected')
-    setState('rejected')
+    persist('rejected')
   }
 
   function savePreferences() {
     const type = analyticsEnabled ? 'partial' : 'rejected'
-    localStorage.setItem('kl_consent', type)
-    document.cookie = `kl_consent=${type}; max-age=31536000; path=/; SameSite=Lax`
-    analytics.cookieConsent(type)
-    setState(type as ConsentState)
+    persist(type)
     if (analyticsEnabled) window.location.reload()
   }
 
