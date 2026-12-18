@@ -1,28 +1,26 @@
-# Kingsland Distributors
+# Kingsland Distributors Ltd: Website
 
-Website for [kingslanduganda.com](https://www.kingslanduganda.com), built with Next.js and deployed on Vercel.
+Website for **Kingsland Distributors Ltd**, a distribution company in Uganda. Customers can browse the product catalogue by category, save items to a wishlist, add them to a cart and send an order.
 
-## Layout
+> Client project built and maintained by [Preston](https://github.com/jswithpreston) at Prestron. The current version is the Next.js 16 rebuild in [`kingsland-next/`](kingsland-next). The original Create React App version is in the repository root for reference.
 
-| Path | Contents |
-|---|---|
-| `kingsland-next/` | The website |
-| `docs/` | Planning notes (`REBUILD_PLAN.md` is historical) |
+## Features
 
-## Development
+- Product catalogue with categories and product detail pages
+- Cart, wishlist and checkout flow
+- Validated forms (React Hook Form + Zod) and toast notifications
+- SEO: sitemap, robots, metadata
+- About, Contact, FAQ, Privacy Policy and Terms pages
+- Optimised images (sharp), light and dark theme
 
-Requires Node.js 20.9+ and pnpm.
+## Tech stack
+
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS · Zustand · Zod · Radix UI · deployed on Vercel
+
+## Run it
 
 ```bash
 cd kingsland-next
-pnpm install
-pnpm dev        # http://localhost:3000
-pnpm lint
-pnpm build
+npm install
+npm run dev
 ```
-
-Environment variables go in `kingsland-next/.env.local`. See `kingsland-next/CLAUDE.md` for the list and for project conventions.
-
-## Known issue
-
-The contact form validates messages but does not send them yet (`kingsland-next/src/actions/contact.ts`).
