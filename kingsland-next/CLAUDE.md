@@ -3,7 +3,7 @@
 ## Overview
 
 Next.js 16.3.6 rebuild of kingslanduganda.com — Uganda's premier premium spirits distributor.
-Located at `/kingsland-next/` within the monorepo root.
+Located at `/kingsland-next/` in the repository.
 
 ## Stack
 
@@ -18,7 +18,7 @@ Located at `/kingsland-next/` within the monorepo root.
 | Images | next/image + sharp, WebP format |
 | Toasts | react-hot-toast |
 | UI primitives | @radix-ui/react-dialog, @radix-ui/react-scroll-area |
-| Analytics | GA4 via gtag (consent-gated) |
+| Analytics | Google Tag Manager, GA4 configured inside it (consent-gated) |
 
 ## Critical Next.js 16 Patterns (MUST follow)
 
@@ -27,8 +27,7 @@ Located at `/kingsland-next/` within the monorepo root.
 const { slug } = await props.params
 const { category } = await props.searchParams
 
-// Middleware is proxy.ts (NOT middleware.ts), export named 'proxy'
-// File: /proxy.ts in project root
+// Middleware is proxy.ts (NOT middleware.ts), export named 'proxy' (none in use)
 
 // No next lint — call eslint directly:
 // "lint": "eslint src/"
@@ -49,7 +48,6 @@ revalidateTag('tag', 'max')
 
 ```
 kingsland-next/
-├── proxy.ts                    # Age gate (Next.js 16: was middleware.ts)
 ├── next.config.ts              # reactCompiler: true, turbopack: {}, remotePatterns
 ├── vercel.json                 # Security headers
 ├── .env.local                  # See .env.local for all required vars
@@ -89,20 +87,14 @@ kingsland-next/
     │   │   ├── ProductFilters.tsx       # 'use client' — URL-synced category + search
     │   │   ├── AddToCartSection.tsx     # 'use client' — cart + WhatsApp buttons on PDP
     │   │   ├── EnquiryForm.tsx          # 'use client' — product enquiry form
-    │   │   ├── CategoryNav.tsx          # 'use client' — horizontal category pills
-    │   │   ├── SearchBar.tsx            # 'use client'
-    │   │   └── QuickViewModal.tsx       # 'use client' — Radix Dialog
     │   ├── ui/
     │   │   ├── Button.tsx               # 'use client' (forwardRef + onClick props)
     │   │   ├── Badge.tsx                # Server-compatible
     │   │   ├── CookieBanner.tsx         # 'use client'
     │   │   └── SkipToContent.tsx        # Server-compatible
-    │   ├── cart/
-    │   │   ├── CartItem.tsx             # 'use client'
-    │   │   └── CartSummary.tsx          # 'use client'
     │   └── analytics/GoogleAnalytics.tsx  # 'use client'
     ├── actions/
-    │   ├── contact.ts          # 'use server' — zod + updateTag
+    │   ├── contact.ts          # 'use server' — validates only; email NOT sent yet
     │   └── enquiry.ts          # 'use server' — returns WhatsApp URL
     ├── store/
     │   ├── cartStore.ts        # Zustand + persist
@@ -112,12 +104,7 @@ kingsland-next/
     │   ├── categories.ts       # 15 categories + helpers
     │   ├── faq.ts              # 15 FAQs
     │   ├── analytics.ts        # GA4 event helpers
-    │   ├── metadata.ts         # Shared metadata builder
     │   └── utils.ts            # cn(), slugify(), formatPrice()
-    ├── hooks/
-    │   ├── useCart.ts          # Re-exports useCartStore
-    │   ├── useWishlist.ts      # Re-exports useWishlistStore
-    │   └── useAnalytics.ts     # Re-exports analytics helpers
     └── types/
         ├── product.ts          # Product interface
         └── index.ts            # Category interface
@@ -137,12 +124,13 @@ kingsland-next/
 
 ```bash
 cd kingsland-next
-npm run dev          # Turbopack dev server
-npm run build        # Production build (Turbopack)
-npm run start        # Start production server
-npm run lint         # eslint src/
-npm run typegen      # Generate PageProps type helpers for all dynamic routes
-npm run format       # Prettier
+pnpm install
+pnpm dev          # Turbopack dev server
+pnpm build        # Production build (Turbopack)
+pnpm start        # Start production server
+pnpm lint         # eslint src/
+pnpm typegen      # Generate PageProps type helpers for all dynamic routes
+pnpm format       # Prettier
 ```
 
 ## Current Build Status
@@ -191,7 +179,6 @@ Target: Vercel
 
 - [x] Add GTM container ID to env vars (GTM-TS9DKPSM — set in Vercel)
 - [ ] Add GSC verification code and submit sitemap
-- [ ] Replace placeholder social URLs in Footer with real handles
 - [ ] Wire up Resend API key for contact form email delivery
 - [ ] Add real Google Maps embed on contact page
 - [ ] Compress any product images over 200KB (check: robertson-winery 122KB, bacardi 136KB, chivas 107KB — all fine)

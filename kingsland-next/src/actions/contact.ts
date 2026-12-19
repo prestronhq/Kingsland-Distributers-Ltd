@@ -1,11 +1,17 @@
 'use server'
 // src/actions/contact.ts
 import { z } from 'zod'
-import { updateTag } from 'next/cache' // stable in Next.js 16
+import { Resend } from 'resend'
 
 const contactSchema = z.object({
-  firstName: z.string().min(2, 'First name must be at least 2 characters').max(50),
-  lastName: z.string().min(2, 'Last name must be at least 2 characters').max(50),
+  firstName: z
+    .string()
+    .min(2, 'First name must be at least 2 characters')
+    .max(50),
+  lastName: z
+    .string()
+    .min(2, 'Last name must be at least 2 characters')
+    .max(50),
   email: z.string().email('Please enter a valid email address'),
   subject: z.string().min(3, 'Subject must be at least 3 characters').max(100),
   message: z
@@ -46,24 +52,27 @@ export async function submitContactForm(
   }
 
   try {
-    // TODO: Send via Resend when RESEND_API_KEY is set
-    // const { Resend } = await import('resend')
-    // const resend = new Resend(process.env.RESEND_API_KEY)
-    // await resend.emails.send({
-    //   from: 'noreply@kingslanduganda.com',
-    //   to: process.env.CONTACT_EMAIL ?? 'kingslanddistributors.ug@gmail.com',
-    //   subject: `Contact Form: ${parsed.data.subject}`,
-    //   text: `From: ${parsed.data.firstName} ${parsed.data.lastName} <${parsed.data.email}>\n\n${parsed.data.message}`,
-    // })
+    const apiKey = process.env.RESEND_API_KEY
+    if (!apiKey) throw new Error('RESEND_API_KEY is not set')
 
-    // Next.js 16 updateTag — read-your-writes cache invalidation
-    updateTag('contact-submissions')
+    const { firstName, lastName, email, subject, message } = parsed.data
+    const resend = new Resend(apiKey)
+    const { error } = await resend.emails.send({
+      from:
+        process.env.RESEND_FROM ?? 'Kingsland Website <onboarding@resend.dev>',
+      to: process.env.CONTACT_EMAIL ?? 'kingslanddistributors.ug@gmail.com',
+      replyTo: email,
+      subject: `Contact Form: ${subject}`,
+      text: `From: ${firstName} ${lastName} <${email}>\n\n${message}`,
+    })
+    if (error) throw new Error(error.message)
 
     return {
       success: true,
       message: "Thank you! We'll be in touch within 24 hours.",
     }
-  } catch {
+  } catch (err) {
+    console.error('Contact form email failed:', err)
     return {
       success: false,
       message:
