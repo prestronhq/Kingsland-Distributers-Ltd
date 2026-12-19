@@ -147,9 +147,9 @@ pnpm format       # Prettier
 ## Environment Variables Required
 
 ```
-NEXT_PUBLIC_SITE_URL=https://kingslanduganda.com
+NEXT_PUBLIC_SITE_URL=https://www.kingslanduganda.com
 NEXT_PUBLIC_WHATSAPP_NUMBER=256706119011
-NEXT_PUBLIC_GTM_ID=GTM-XXXXXXX               # Google Tag Manager container
+NEXT_PUBLIC_GTM_ID=GTM-TS9DKPSM             # Google Tag Manager (GA4 configured inside GTM)
 NEXT_PUBLIC_GSC_VERIFICATION_CODE=           # Fill in from GSC
 RESEND_API_KEY=re_xxxx                       # Fill in from resend.com
 CONTACT_EMAIL=kingslanddistributors.ug@gmail.com
@@ -177,6 +177,7 @@ Target: Vercel
 
 ## Post-launch TODO
 
+- [x] Add GTM container ID to env vars (GTM-TS9DKPSM — set in Vercel)
 - [ ] Add GSC verification code and submit sitemap
 - [ ] Wire up Resend API key for contact form email delivery
 - [ ] Add real Google Maps embed on contact page
