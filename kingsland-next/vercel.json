@@ -39,7 +39,25 @@
       ]
     },
     {
-      "source": "/images/(header-logo\\.svg|kingsland-logo\\.png|og/(.*))",
+      "source": "/images/og/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/images/kingsland-logo.png",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/images/header-logo.svg",
       "headers": [
         {
           "key": "Cache-Control",
