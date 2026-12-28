@@ -1,7 +1,8 @@
 'use client'
 // src/components/layout/Footer.tsx
 import Link from 'next/link'
-import { Crown, Phone, Mail, MapPin, Facebook, Instagram } from 'lucide-react'
+import Image from 'next/image'
+import { Phone, Mail, MapPin, Facebook, Instagram } from 'lucide-react'
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '256706119011'
 
@@ -28,10 +29,7 @@ export function Footer() {
           {/* Brand */}
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <Crown className="w-6 h-6 text-amber-500" aria-hidden="true" />
-              <span className="font-bold text-white text-lg">
-                Kingsland Distributors
-              </span>
+              <Image src="/images/header-logo.svg" alt="Kingsland Distributors" width={164} height={40} className="h-10 w-auto" unoptimized />
             </div>
             <p className="text-white/60 text-sm leading-relaxed">
               Uganda&apos;s premier distributor of premium spirits, wines, and

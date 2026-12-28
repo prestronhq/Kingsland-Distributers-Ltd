@@ -1,9 +1,10 @@
 'use client'
 // src/components/layout/Navigation.tsx
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { ShoppingCart, Heart, Menu, X, Crown, Phone, MessageCircle } from 'lucide-react'
+import { ShoppingCart, Heart, Menu, X, Phone, MessageCircle } from 'lucide-react'
 import { useCartStore } from '@/store/cartStore'
 import { useWishlistStore } from '@/store/wishlistStore'
 import { cn } from '@/lib/utils'
@@ -47,13 +48,7 @@ export function Navigation() {
               href="/"
               className="flex items-center gap-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded"
             >
-              <Crown className="w-6 h-6 text-amber-500" aria-hidden="true" />
-              <span className="font-bold text-white text-lg leading-tight">
-                Kingsland
-                <span className="block text-amber-400 text-xs font-normal -mt-0.5">
-                  Distributors
-                </span>
-              </span>
+              <Image src="/images/header-logo.svg" alt="Kingsland Distributors" width={164} height={40} className="h-10 w-auto" priority unoptimized />
             </Link>
 
             {/* Desktop Nav */}
@@ -147,11 +142,7 @@ export function Navigation() {
             onClick={() => setMobileOpen(false)}
             className="flex items-center gap-2"
           >
-            <Crown className="w-6 h-6 text-amber-500" aria-hidden="true" />
-            <span className="font-bold text-white text-lg leading-tight">
-              Kingsland
-              <span className="block text-amber-400 text-xs font-normal -mt-0.5">Distributors</span>
-            </span>
+            <Image src="/images/header-logo.svg" alt="Kingsland Distributors" width={164} height={40} className="h-10 w-auto" priority unoptimized />
           </Link>
           <button
             onClick={() => setMobileOpen(false)}
