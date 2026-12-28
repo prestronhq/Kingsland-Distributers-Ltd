@@ -45,7 +45,7 @@ export default function ContactPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(localBusinessSchema),
+          __html: JSON.stringify(localBusinessSchema).replace(/</g, '\\u003c'),
         }}
       />
 

@@ -57,7 +57,7 @@ kingsland-next/
 │   ├── site.webmanifest
 │   └── images/
 │       ├── products/           # 31 WebP product images (slug-named)
-│       ├── og/                 # kingsland-og-default.jpg (1200x630)
+│       ├── og/                 # kingsland-og.png (1200x630)
 │       └── kingsland-logo.png
 └── src/
     ├── app/

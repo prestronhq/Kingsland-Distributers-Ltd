@@ -1,10 +1,9 @@
 'use server'
 // src/actions/enquiry.ts
 import { z } from 'zod'
-import { updateTag } from 'next/cache' // stable in Next.js 16
 
 const enquirySchema = z.object({
-  productName: z.string().min(1, 'Product name is required'),
+  productName: z.string().min(1, 'Product name is required').max(120),
   customerName: z
     .string()
     .min(2, 'Name must be at least 2 characters')
@@ -16,8 +15,7 @@ const enquirySchema = z.object({
     .regex(/^[\+\d\s\-()]+$/, 'Enter a valid phone number'),
   quantity: z
     .string()
-    .min(1, 'Quantity is required')
-    .max(4, 'Quantity seems too large'),
+    .regex(/^[1-9]\d{0,3}$/, 'Enter a whole number between 1 and 9999'),
   message: z.string().max(500).optional(),
 })
 
@@ -67,8 +65,6 @@ export async function submitEnquiry(
     process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '256706119011'
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`
 
-  // Next.js 16 updateTag — read-your-writes cache invalidation
-  updateTag('enquiries')
 
   return {
     success: true,

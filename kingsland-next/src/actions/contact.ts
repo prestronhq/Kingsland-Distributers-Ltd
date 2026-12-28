@@ -12,8 +12,18 @@ const contactSchema = z.object({
     .string()
     .min(2, 'Last name must be at least 2 characters')
     .max(50),
-  email: z.string().email('Please enter a valid email address'),
-  subject: z.string().min(3, 'Subject must be at least 3 characters').max(100),
+  email: z
+    .string()
+    .trim()
+    .max(254)
+    .email('Please enter a valid email address')
+    .refine((v) => !/[\r\n]/.test(v), 'Invalid email'),
+  subject: z
+    .string()
+    .trim()
+    .min(3, 'Subject must be at least 3 characters')
+    .max(100)
+    .refine((v) => !/[\r\n]/.test(v), 'Invalid subject'),
   message: z
     .string()
     .min(10, 'Message must be at least 10 characters')
