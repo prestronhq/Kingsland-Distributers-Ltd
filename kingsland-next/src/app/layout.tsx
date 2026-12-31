@@ -10,6 +10,7 @@ import { AgeGate } from '@/components/layout/AgeGate'
 import { CookieBanner } from '@/components/ui/CookieBanner'
 import { Providers } from '@/components/layout/Providers'
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
+import { PrestronMonitor } from 'prestron-monitor/react'
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
@@ -175,6 +176,7 @@ export default function RootLayout({
       className={`${playfair.variable} ${inter.variable}`}
     >
       <body>
+        <PrestronMonitor property="kingsland" version="1.0.0" />
         {/* JSON-LD structured data */}
         <script
           type="application/ld+json"
